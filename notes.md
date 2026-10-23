@@ -83,3 +83,17 @@ Interesting things I have learned about AWS
 - A * route catches any unknown URL
 - The server now needs the built bundle and not raw files so deploy script changes
 - Porting is doing one page at a time
+
+## React pt 2
+- Simon
+- useState: variable React watches, when you change it with its setter React draws the component. 
+- useEffects: run the code when the component first shows up. load saved data from localStorage
+- Lifting state up means if two components need the same information, the state lives in their shared parent and gets passed down as props.
+
+Doable using this:
+- App: holds the logged in username
+- Login: the two forms actually read what you typed, save the username to localStorage, and tell App
+- Inbox: the list of unsorted itens is state. The Add form appends to it. "add to week" and "add to day" move an item out of the inbox and into another page's list
+- Week: tasks with checkboxes that toggle, goals with progress you can bump, and an Add form
+- Today: the calendar table stays hard coded. Tasks toggle. The green alert computes its numbers from state
+- Groups: checkboxes toggle. Live Activity feed gets a new fakes message every few seconds through setInterval
