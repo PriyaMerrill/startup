@@ -97,3 +97,19 @@ Doable using this:
 - Week: tasks with checkboxes that toggle, goals with progress you can bump, and an Add form
 - Today: the calendar table stays hard coded. Tasks toggle. The green alert computes its numbers from state
 - Groups: checkboxes toggle. Live Activity feed gets a new fakes message every few seconds through setInterval
+
+- useState is a variable React checks. changes with its setter and then React redraws that component
+- useEffect runs the code when the component first shows up. here loads saved data from localStorage 
+- lifting state up means if two components need the same information, the state lives in the shared parent and gets paassed down as props
+
+in Doable pages:
+- App- holds logged in username or nothing.
+- Login- two forms actually read what is typed, save the username to localSotrage, tell App
+- Inbox- list of unsorted items is state. The Add form appends to it. Add to Week and Add to Day move an item out of inbox to another page's list
+- Week- tasks with checkboxes toggle, goals progress can bump, has an add form
+- Today- calendar table doesn't work yet. tasks toggle. green alert computes its numbers from state
+- Groups- checkboxes toggle. Live Activity wont work yet
+
+- I want to have one list shared in localStorage
+- Each task is here and Inbox, Week, and Today share the list
+- each task has a where field for which page it goes to

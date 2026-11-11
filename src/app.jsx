@@ -11,6 +11,8 @@ import { Groups } from './groups/groups';
 import { Inbox } from './inbox/inbox';
 
 export default function App() {
+    //username lives here, get from localStorage
+    const [username, setUsername] = React.useState(localStorage.getItem('username') || '');
     return (
         <BrowserRouter>
             <div className='body'>
@@ -23,11 +25,11 @@ export default function App() {
                             </button>
                             <div className='collapse navbar-collapse' id='navLinks'>
                                 <ul className='navbar-nav ms-auto'>
-                                    <li className='nav-item'><NavLink className='nav-link' to='today'>Today</NavLink></li>
-                                    <li className='nav-item'><NavLink className='nav-link' to='week'>Week</NavLink></li>
-                                    <li className='nav-item'><NavLink className='nav-link' to='groups'>Groups</NavLink></li>
-                                    <li className='nav-item'><NavLink className='nav-link' to='inbox'>Inbox</NavLink></li>
-                                    <li className='nav-item'><NavLink className='nav-link' to=''>Login</NavLink></li>
+                                    {username && <li className='nav-item'><NavLink className='nav-link' to='today'>Today</NavLink></li>}
+                                    {username && <li className='nav-item'><NavLink className='nav-link' to='week'>Week</NavLink></li>}
+                                    {username && <li className='nav-item'><NavLink className='nav-link' to='groups'>Groups</NavLink></li>}
+                                    {username && <li className='nav-item'><NavLink className='nav-link' to='inbox'>Inbox</NavLink></li>}
+                                    <li className='nav-item'><NavLink className='nav-link' to=''>{username ? 'Account' : 'Login'}</NavLink></li>
                                 </ul>
                             </div>
                         </div>
@@ -35,7 +37,7 @@ export default function App() {
                 </header>
 
                 <Routes>
-                    <Route path="/" element={<Login />} exact />
+                    <Route path="/" element={<Login username={username} onAuthChange={setUsername}/>} />
                     <Route path="/today" element={<Today />} />
                     <Route path="/week" element={<Week />} />
                     <Route path="/groups" element={<Groups />} />
