@@ -113,3 +113,7 @@ in Doable pages:
 - I want to have one list shared in localStorage
 - Each task is here and Inbox, Week, and Today share the list
 - each task has a where field for which page it goes to
+
+- state arrays get replaced with a new copy
+- it isnt changed in place
+- map is how a list in state becomes a list on screen
