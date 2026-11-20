@@ -1,37 +1,86 @@
 import React from 'react';
 
+//hard coded version with my roommates names
+const people = ['Kyana', 'Madi', 'Keira', 'Priya'];
+const toDos = ['clean stove', 'mop floor', 'vacuum living room', 'clean basement'];
+
+//stand in way for groups to assign jobs
+function fakeMessage(){
+    const who = people[Math.floor(Math.random()*people.length)];
+    const what = toDos[Math.floor(Math.random() * useActionState.length)];
+    return { id: Date.now(), text: who + ' now done "' + what + '."' };
+}
+
 export function Groups() {
-  return (
-    <main className="container py-4">
-        <h1 className="text-center mb-4">Group Lists</h1>
-        <div className="text-center mb-4">
-            <img className="img-fluid rounded shadow-sm" src="/groups-image.png" alt="Illustration of a group celebrating a shared checklist of completed tasks" width="400" />
-        </div>
+    //state, groups has its own localStorage key not the same shared one
+    const [groupTasks, setGroupTasks] = React.useState(JSON.parse(localStorage.getItem('groupTasks')) || []);
+    const [newText, setNewText] = React.useState('');
+    const [listActivity, setListActivity] = React.useState([]);
 
-        <div className="row g-4">
-            <section className="col-md-6">
-                <h2>Roommates</h2>
-                <ul className="list-group">
-                    <li className="list-group-item">
-                        <input className="form-check-input me-2" type="checkbox" id="group-task-1" />
-                        <label className="form-check-label" htmlFor="group-task-1">Mop floor</label>
-                    </li>
-                    <li className="list-group-item">
-                        <input className="form-check-input me-2" type="checkbox" id="group-task-2" checked />
-                        <label className="form-check-label" htmlFor="group-task-2">Clean kitchen</label>
-                    </li>
-                </ul>
-            </section>
+    //effects
+    React.useEffect(() => {
+        localStorage.setItem('groupTasks', JSON.stringify(groupTasks));
+    }, [groupTasks]);
+    //run once annd get a fake message every 4 seconds
+    React.useEffect(() => {
+        const timer = setInterval(() => {
+            setListActivity((old) => [fakeMessage(), ...old].slice(0, 5));
+        }, 4000);
+        return () => clearInterval(timer);
+    }, []);
 
-            <section className="col-md-6">
-                <h2>Live Activity</h2>
-                <p className="text-muted small">WebSocket placeholder- live activity from other users will appear</p>
-                <div className="list-group">
-                    <div className="list-group-item activity-item">Kyana just completed "clean stove."</div>
-                    <div className="list-group-item activity-item">Madi just added "downstairs living room" to the list.</div>
-                </div>
-            </section>
-        </div>
-    </main>
-  );
+    //functions
+    function addItem(e) {
+        e.preventDefault();
+        setGroupTasks([...groupTasks, { id: Date.now(), text: newText, done: false}]);
+        setNewText('');
+    }
+    function toggleToDone(id){
+        setGroupTasks(groupTasks.map((t) => (t.id === id ? { ...t, done: !t.done } : t)));
+    }
+
+    //what shows up
+    return (
+        <main className="container py-4">
+            <h1 className="text-center mb-4">Group Lists</h1>
+            <div className="text-center mb-4">
+                <img className="img-fluid rounded shadow-sm" src="/groups-image.png" alt="Illustration of a group celebrating a shared checklist of completed tasks" width="400" />
+            </div>
+
+            <div className="row g-4">
+                <section className="col-md-6">
+                    <h2>Roommates</h2>
+                    <ul className="list-group mb-3">
+                        {groupTasks.length === 0 && <li className='list-group-item text-muted'>No group tasks yet</li>}
+                        {groupTasks.map((t) => (
+                            <li key={t.id} className='list-group-item'>
+                                <input className='form-check-input me-2' type='checkbox' id={'group-task-' + t.id} checked={t.done} onChange={() => toggleToDone(t.id)} />
+                                <label className='form-check-label' htmlFor={'group-task-' + t.id}>{t.text}</label>
+                            </li>
+                        ))}
+                    </ul>
+
+                    <form className='card p-4' onSubmit={addItem}>
+                        <label className='form-label' htmlFor='new-group-item'>Add to group list</label>
+                        <div className='input-group'>
+                            <input className='form-control' type='text' id='new-group-item' required
+                                value={newText} onChange={(e) => setNewText(e.target.value)} />
+                            <button className='btn btn-primary' type='submit'>Add</button>
+                        </div>
+                    </form>
+                </section>
+
+                <section className="col-md-6">
+                    <h2>Live Activity</h2>
+                    <p className="text-muted small">WebSocket placeholder- live activity from other users will appear, currently a timer</p>
+                    <div className="list-group">
+                        {listActivity.length === 0 && <div className='list-group-item text-muted'>Waiting for activity...</div>}
+                        {listActivity.map((a) => (
+                            <div key={a.id} className='list-group-item activity-item'>{a.text}</div>
+                        ))}
+                    </div>
+                </section>
+            </div>
+        </main>
+    );
 }
