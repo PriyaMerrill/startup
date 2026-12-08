@@ -117,9 +117,28 @@ For this deliverable I did the following. I checked the box `[x]` and added a de
 
 For this deliverable I did the following. I checked the box `[x]` and added a description for things I completed.
 
-- [ ] I completed the prerequisites for this deliverable (Simon deployed, GitHub link, Git commits)
-- [ ] **All functionality implemented or mocked out** - I did not complete this part of the deliverable.
-- [ ] **Hooks** - I did not complete this part of the deliverable.
+- [X] I completed the prerequisites for this deliverable (Simon deployed, GitHub link, Git commits)
+- [X] **All functionality implemented or mocked out** - 
+Inbox, Week, and Today all share one task list and each page filters it by the where value
+Functionality implemented:
+Loging: typing a name and submitting logs you in, the nav link shows up, the last link changes from login to account, and logout reverses it. You stay logged in after a refresh.
+Inbox: add an item, then send it to Week or Today with the two buttons
+Week: add tasks and check them off. add goals with a target number and bump the count which stops at the target.
+Today: shows tasks sent from the Inbox, checkboxes mark them done, and the summary counts x of y tasks done. And changes to the success message when all are done.
+Groups: add shared tasks and check them off.
+Mocked out: 
+Login and the database are mocked with localStorage
+Google Calendar is mocked by getCalendar()
+Live Activity on Groups is mocked with setInterval which makes a fake message every 4 seconds
+- [X] **Hooks** - 
+useState stores:
+-logged in username, kept in App and passed down to Login as a prop
+-the text in every input box
+-The task, goal, group task, calendar event, and activity lists
+useEffect jobs:
+-Saves on change, whenever a list changes and writes it to localStorage
+-Runs once on load, loads the calendar events on Today
+-Timer with cleanup, starts the activity timer on Groups and returns a function that clears interval when you leave the page.
 
 ## 🚀 Service deliverable
 
