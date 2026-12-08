@@ -7,7 +7,7 @@ const toDos = ['clean stove', 'mop floor', 'vacuum living room', 'clean basement
 //stand in way for groups to assign jobs
 function fakeMessage(){
     const who = people[Math.floor(Math.random()*people.length)];
-    const what = toDos[Math.floor(Math.random() * useActionState.length)];
+    const what = toDos[Math.floor(Math.random() * toDos.length)];
     return { id: Date.now(), text: who + ' now done "' + what + '."' };
 }
 
