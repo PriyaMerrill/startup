@@ -5,18 +5,42 @@ export function Login({username, onAuthChange}) {
     const [inputName, setName] = React.useState('');
     const [inputPassword, setPassword] = React.useState('');
 
-    function submitted(e){
-        //stop browser deafult full page reload when user submits
+    //message from server when login/sign up fails
+    const [errorMsg, setErrorMsg] = React.useState('');
+    //login and sign up can be one function since the endpoint decides
+    async function loginOrSignUp(e, endpoint){
+        //stop browser relaod when user submits
         e.preventDefault();
-        //remember who is logged in
-        localStorage.setItem('username', inputName);
-        //tell App someone logged in
-        onAuthChange(inputName);
+        //send typed info to backend
+        const response = await fetch(endpoint, {
+            method: 'POST',
+            headers: {'Content-Type' : 'application/json'},
+            body: JSON.stringify({username: inputName, password: inputPassword}),
+        });
+        if (response.status === 200){
+            //remember who is logged in
+            localStorage.setItem('username', inputName);
+            setErrorMsg('');
+            //dont keep the password sitting
+            setPassword('');
+            //tell app someone logged in
+            onAuthChange(inputName);
+        } else {
+            //show the message the server sent back
+            const body = await response.json();
+            setErrorMsg(body.msg);
+        }
     }
 
-    function loggingOut(){
-        localStorage.removeItem('username');
-        onAuthChange('');
+    function loggingOut() {
+        //tell server to throw away the token
+        fetch('/api/auth/logout', {method: 'DELETE'})
+            .catch(() => {})
+            .finally(() => {
+                //runs no matter what
+                localStorage.removeItem('username');
+                onAuthChange('');
+            });
     }
 
     //logged in users see welcome and not login forms
@@ -37,9 +61,10 @@ export function Login({username, onAuthChange}) {
                 <img className="img-fluid rounded shadow-sm" src="/login-image.png"
                 alt="Illustration of a person balancing many tasks at once — checklist, calendar, and laptop — while riding a clock" width="400" />
             </div>
+            {errorMsg && <div className="alert alert-danger">{errorMsg}</div>}
             <div className="row g-4">
                 <div className="col-md-6">
-                    <form className="card p-4 h-100" onSubmit={submitted}>
+                    <form className="card p-4 h-100" onSubmit={(e) => loginOrSignUp(e, '/api/auth/login')}>
                         <h2>Login</h2>
                         <label className="form-label" htmlFor="login-username">Username</label>
                         <input className="form-control mb-3" type="text" id="login-username" required 
@@ -51,7 +76,7 @@ export function Login({username, onAuthChange}) {
                     </form>
                 </div>
                 <div className="col-md-6">
-                    <form className="card p-4 h-100" onSubmit={submitted}>
+                    <form className="card p-4 h-100" onSubmit={(e) => loginOrSignUp(e, '/api/auth/create')}>
                         <h2>Create Account</h2>
                         <label className="form-label" htmlFor="create-username">Username</label>
                         <input className="form-control mb-3" type="text" id="create-username" required
