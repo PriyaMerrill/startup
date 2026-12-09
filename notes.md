@@ -167,3 +167,4 @@ startup:
 - node does not reload on its own
 - backticks are typically used for ${} not quotes
 - now need two terminals running while developing: one backend and one for vite
+- verifyAuth is between the path and the endpoint function. That position is what protects the endpoint since it runs first and decides whether to call next()
