@@ -2,26 +2,27 @@ import React from 'react';
 import { loadTasks, makeTask, saveTasks } from '../tasks';
 
 export function Inbox() {
-    //get shared list from localStorage
-    const [tasks, setTasks] = React.useState(loadTasks());
-    //control input for Add form
+    const [tasks, setTasks] = React.useState([]);
+    //control input for add form
     const [newText, setNewText] = React.useState('');
-
-    //useEffect with tasks so it runs and saves everytime the tasks changes
+    //load list from backend
     React.useEffect(() => {
-        saveTasks(tasks);
-    }, [tasks]);
-
-    function addItem(e) {
+        loadTasks().then((list) => setTasks(list));
+    }, []);
+    //change the list on screen and send new list to backend
+    function updateTasks(newList){
+        setTasks(newList);
+        saveTasks(newList);
+    }
+    function addItem(e){
         e.preventDefault();
-        //make a new array so react redraws
-        setTasks([...tasks, makeTask(newText, 'inbox')]);
+        //make new array so react will redraw
+        updateTasks([...tasks, makeTask(newText, 'inbox')]);
         setNewText('');
     }
-
     function moveItem(id, where){
-        //map makes a new list where the same task gets a new where to go to new page
-        setTasks(tasks.map((t) => (t.id === id ? { ...t, where: where } : t)));
+        //map makes a new list where same task gets a new where to go to new page
+        updateTasks(tasks.map((t) => (t.id === id ? {...t, where: where } : t)));
     }
 
     const inboxItems = tasks.filter((t) => t.where === 'inbox');
