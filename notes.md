@@ -129,3 +129,36 @@ lessons from my bugs:
 - a blank white page maeans a runtime error
 - a syntax error really can break the whole build
 - Timers and state. Inside setInterval use setX((old)=>...) so the timere sees more than the list as it was when the timer started
+
+
+## Service
+Simon section:
+-main idea
+-  project is basically two apps in one repo. the frontend in the root and the backend in service. each has its own package.json
+- Simon bakend uses port 3000 startup will use port 4000
+
+-Express:
+- express() makes the app and app.listen(port) starts it
+- app.use(express.json()) turns request body into req.body
+- app.use(cookieParser()) gives req.cookies
+- app.use(express.static('public)) serves the built frontend files
+- a router can put every endpoint under /api to keep them separate from page requests
+- middleware is a function that runs before the endpoint and either calls next() to keep going or sends a response to stop
+
+-Login and auth:
+- passwords never stored the way they are typed
+- bcrypt.hash scrambles them and bcrypt.compare checks the login attempt compared to the hash
+- logging in makes a random token with uuid.v4() which is sent to the browser in a cookie
+- the cookie is httpOnly, secure, and sameSite strict
+- verifyAuth is middleware that looks up the user by the token in the cookie and returns 401 if none there
+- logougt deletes the token and clears the cookie
+
+Frontend:
+- fetch('/api/) replaces localStorage for saving and loading
+- a POST needs method, a headers content type of json, and body
+- fetch inside useEffect can load data once when the page opens
+
+Running it:
+- two servers run at once
+- node for backend and vite on 5173 for frontend
+- vite.config.js gives anything starting with /apu to the backend from vite
