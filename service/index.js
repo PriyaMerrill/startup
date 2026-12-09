@@ -2,6 +2,11 @@ const express = require('express');
 const cookieParse = require('cookie-parser');
 const app = express();
 
+const bcrypt = require('bcryptjs');
+const uuid = require('uuid');
+const authCookieName = 'token';
+let users = [];
+
 //use the port on the command line or 4000
 const port = process.argv.length > 2 ? process.argv[2] : 4000;
 //turn json request bodies into req.body
@@ -17,6 +22,76 @@ app.use('/api', apiRouter);
 apiRouter.get('/test', (_req, res) => {
     res.send({msg: 'Doable service is running!!!!'});
 });
+
+//register a new user
+apiRouter.post('/auth/create', async (req, res) => {
+    if(!req.body.username || !req.body.password) {
+        //400, request is missing something
+        res.status(400).send({msg: 'Username and password are required'});
+    } else if (await findUser('username', req.body.username)){
+        //409, username already exists
+        res.status(409).send({msg: 'username is unavailable'});
+    } else {
+        const user = await createUser(req.body.username, req.body.password);
+        setAuthCookie(res, user.token);
+        res.send({username: user.username});
+    }
+});
+
+//log in an existing user
+apiRouter.post('/auth/login', async (req, res) => {
+    const user = await findUser('username', req.body.username);
+    //compare typed password against hash thats stored
+    if (user && req.body.password && (await bcrypt.compare(req.body.password, user.password))){
+        //new token for every login
+        user.token = uuid.v4();
+        setAuthCookie(res, user.token);
+        res.send({username: user.username});
+    } else {
+        //nobody can guess usernames so 401
+        res.status(401).send({msg: 'Wrong username or password'});
+    }
+});
+
+//log out
+apiRouter.delete('/auth/logout', async (req, res) => {
+    const user = await findUser('token', req.cookies[authCookieName]);
+    if (user){
+        //old token stops working
+        delete user.token;
+    }
+    res.clearCookie(authCookieName);
+    //it works
+    res.status(204).end();
+})
+
+//make a user with a hashed password and a token
+async function createUser(username, password) {
+    const hashPassword = await bcrypt.hash(password, 10);
+    const user = {username: username, password: hashPassword, token: uuid.v4()};
+    users.push(user);
+    return user;
+    
+}
+
+//find a user by any field
+async function findUser(field, value) {
+    if (!value) return null;
+    return users.find((u) => u[field] === value);
+}
+
+//send the token to the browser in a cookie
+function setAuthCookie(res, authToken){
+    res.cookie(authCookieName, authToken, {
+        //Https only
+        secure: true,
+        //Javascript cant read page
+        httpOnly: true,
+        //only sent to this site
+        sameSite: 'strict',
+    });
+}
+
 app.listen(port, () => {
     console.log(`Listening on port ${port}`);
 });
