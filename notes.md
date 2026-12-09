@@ -166,3 +166,4 @@ Running it:
 startup:
 - node does not reload on its own
 - backticks are typically used for ${} not quotes
+- now need two terminals running while developing: one backend and one for vite
