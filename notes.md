@@ -162,3 +162,7 @@ Running it:
 - two servers run at once
 - node for backend and vite on 5173 for frontend
 - vite.config.js gives anything starting with /apu to the backend from vite
+
+startup:
+- node does not reload on its own
+- backticks are typically used for ${} not quotes
