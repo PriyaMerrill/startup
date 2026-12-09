@@ -117,3 +117,15 @@ in Doable pages:
 - state arrays get replaced with a new copy
 - it isnt changed in place
 - map is how a list in state becomes a list on screen
+
+-Today now has calendar events come from getCalendar() loaded once by a useEffect
+-Groups now uses setInterval to show a pretend live activity
+
+-useEffect now has more than one use
+
+lessons from my bugs:
+- Controlled inputs. an input needs both value={} and onCHange={} or react doesnt know what was typed
+- Forms. a form needs onSubmit and the handler needs to prevent default or the page reloads
+- a blank white page maeans a runtime error
+- a syntax error really can break the whole build
+- Timers and state. Inside setInterval use setX((old)=>...) so the timere sees more than the list as it was when the timer started
