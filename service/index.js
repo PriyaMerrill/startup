@@ -5,7 +5,11 @@ const app = express();
 const bcrypt = require('bcryptjs');
 const uuid = require('uuid');
 const authCookieName = 'token';
+
 let users = [];
+let tasks = {};
+let goals = {};
+let groupTasks = [];
 
 //use the port on the command line or 4000
 const port = process.argv.length > 2 ? process.argv[2] : 4000;
@@ -65,6 +69,25 @@ apiRouter.delete('/auth/logout', async (req, res) => {
     res.status(204).end();
 })
 
+//only let logged in users into site
+const verifyAuth = async(req, res, next) =>{
+    const user= await findUser('token', req.cookies[authCookieName]);
+    if (user){
+        //remember the user and move on to the endpoint
+        req.user = user;
+        next();
+    } else{
+        res.status(401).send({msg: 'Unauthorized'});
+    }
+};
+
+//get user's tasks
+//replace this user's tasks with the list that was sent
+//get this user's goals
+//replace this user's goals
+//get the shared group list
+//replace the shared group list
+
 //make a user with a hashed password and a token
 async function createUser(username, password) {
     const hashPassword = await bcrypt.hash(password, 10);
@@ -91,6 +114,11 @@ function setAuthCookie(res, authToken){
         sameSite: 'strict',
     });
 }
+
+//anything not an endpoint or a file gets the React page
+app.use((_req, res) => {
+    res.sendFile('index.html', {root: 'public'});
+});
 
 app.listen(port, () => {
     console.log(`Listening on port ${port}`);
