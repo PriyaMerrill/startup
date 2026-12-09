@@ -82,11 +82,32 @@ const verifyAuth = async(req, res, next) =>{
 };
 
 //get user's tasks
+apiRouter.get('/tasks', verifyAuth, (req, res) =>{
+    res.send(tasks[req.user.username] || []);
+});
 //replace this user's tasks with the list that was sent
+apiRouter.put('/tasks', verifyAuth, (req, res) => {
+    tasks[req.user.username] = req.body;
+    res.send(tasks[req.user.username]);
+});
 //get this user's goals
+apiRouter.get('/goals', verifyAuth, (req, res) => {
+    res.send(goals[req.user.username] || []);
+});
 //replace this user's goals
+apiRouter.put('/goals', verifyAuth, (req, res) => {
+    goals[req.user.username] = req.body;
+    res.send(goals[req.user.username]);
+});
 //get the shared group list
+apiRouter.get('/group', verifyAuth, (_req, res) =>{
+    res.send(groupTasks);
+});
 //replace the shared group list
+apiRouter.put('/group', verifyAuth, (req, res) => {
+    groupTasks = req.body;
+    res.send(groupTasks);
+});
 
 //make a user with a hashed password and a token
 async function createUser(username, password) {
