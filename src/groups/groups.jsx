@@ -32,8 +32,7 @@ export function Groups() {
     React.useEffect(() => {
         //my local is on http
         const protocol = window.location.protocol === 'http:' ? 'ws' : 'wss';
-        const socket = new WebSocket(`${protocol}:
-            //${window.location.host}/ws`);
+        const socket = new WebSocket(`${protocol}: //${window.location.host}/ws`);
         socketRef.current = socket;
         socket.onopen = () => setConnected(true);
         socket.onclose = () => setConnected(false);
