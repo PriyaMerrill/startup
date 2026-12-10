@@ -157,9 +157,9 @@ For this deliverable I did the following. I checked the box `[x]` and added a de
 
 For this deliverable I did the following. I checked the box `[x]` and added a description for things I completed.
 
-- [ ] I completed the prerequisites for this deliverable (Simon deployed, GitHub link, Git commits)
-- [ ] **Stores data in MongoDB** - I did not complete this part of the deliverable.
-- [ ] **Stores credentials in MongoDB** - I did not complete this part of the deliverable.
+- [X] I completed the prerequisites for this deliverable (Simon deployed, GitHub link, Git commits)
+- [X] **Stores data in MongoDB** - service/database.js connects to MongoDB Atlas. Tasks and goals are saved as one document for each user in the tasks and goals collections, and the group list is one shared document in the group collection. The GET and PUT endpoints read and write through database.js so nothing is kept in memory and the lists survive a server restart.
+- [X] **Stores credentials in MongoDB** - users are stored in the user collection with a bcrypt hashed password and a login token. Sign up inserts the user, login checks the password and saves a new token, and logout removes the token. verifyAuth finds the user by the token in the cookie. The database login is in dbConfig.json which is in .gitignore
 
 ## 🚀 WebSocket deliverable
 

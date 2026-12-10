@@ -191,3 +191,5 @@ third party and deploy:
 - the cookie is marked secure
 - curl with -c cookies.txt -b cookies.txt saves and sends the cookie, which is how to test a protected endpoint from terminal
 - deployService.sh replaces deployReact.sh because it uploads the backend too and restarts it with pm2
+
+## Database
