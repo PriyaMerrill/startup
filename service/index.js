@@ -145,7 +145,7 @@ app.use((_req, res) => {
 
 //let WebSocket shares the same port
 const httpService = app.listen(port, () => {
-    console.log('Listening on port ${port}');
+    console.log(`Listening on port ${port}`);
 });
 //listen for connections
 peerProxy(httpService);

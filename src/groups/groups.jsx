@@ -15,6 +15,10 @@ export function Groups() {
     const [groupTasks, setGroupTasks] = React.useState([]);
     const [newText, setNewText] = React.useState('');
     const [listActivity, setListActivity] = React.useState([]);
+    //open WebSocket between renders without a re render
+    const socketRef = React.useRef(null);
+    //true when WebSocket is connected
+    const [connected, setConnected] = React.useState(false);
 
     //effects
     //load the shared list from the backend once
@@ -23,6 +27,21 @@ export function Groups() {
             .then((response) => (response.status === 200 ?
         response.json() : []))
             .then((list) => setGroupTasks(list));
+    }, []);
+    //open a websocket to the backend once
+    React.useEffect(() => {
+        //my local is on http
+        const protocol = window.location.protocol === 'http:' ? 'ws' : 'wss';
+        const socket = new WebSocket(`${protocol}:
+            //${window.location.host}/ws`);
+        socketRef.current = socket;
+        socket.onopen = () => setConnected(true);
+        socket.onclose = () => setConnected(false);
+        //cleanup; stop listening and close
+        return () => {
+            socket.onclose = null;
+            socket.close();
+        };
     }, []);
     //get a fake message every 4 seconds
     React.useEffect(() => {
@@ -85,7 +104,7 @@ export function Groups() {
 
                 <section className="col-md-6">
                     <h2>Live Activity</h2>
-                    <p className="text-muted small">WebSocket placeholder- live activity from other users will appear, currently a timer</p>
+                    <p className="text-muted small">{connected ? 'Connected. Activity from others shows here.' : 'Not connected'}</p>
                     <div className="list-group">
                         {listActivity.length === 0 && <div className='list-group-item text-muted'>Waiting for activity...</div>}
                         {listActivity.map((a) => (
