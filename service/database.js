@@ -10,11 +10,40 @@ const db = client.db('doable');
 (async function testConnection() {
     try {
         await db.command({ping: 1});
-        console.log('DB connected to ${config.hostname}');
+        console.log(`DB connected to ${config.hostname}`);
     } catch (ex) {
-        console.log('Unable to connect to database because ${ex.message}');
+        console.log(`Unable to connect to database because ${ex.message}`);
         process.exit(1);
     }
 })();
 
-module.exports = {};
+//holds every user document
+const userCollection = db.collection('user');
+
+//find one by username
+function getUser(username){
+    return userCollection.findOne({token: token});
+}
+
+//find one from login token thats from the cookie
+function userFromToken(token){
+    return userCollection.findOne({token: token});
+}
+
+//save new user
+async function addUser(user){
+    await userCollection.insertOne(user);
+}
+
+//save changes to a user
+async function updateUser(user){
+    await userCollection.updateOne({username: user.username}, {$set: user});
+}
+
+//remove token on logout to stop old cookie
+async function updateUserDeleteAuth(user){
+    await userCollection.updateOne({username: user.username}, {$unset: {token: 1}});
+}
+
+//index.js can use these
+module.exports = {getUser, userFromToken, addUser, updateUser, updateUserDeleteAuth};
