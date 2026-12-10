@@ -22,7 +22,7 @@ const userCollection = db.collection('user');
 
 //find one by username
 function getUser(username){
-    return userCollection.findOne({token: token});
+    return userCollection.findOne({username: username});
 }
 
 //find one from login token thats from the cookie

@@ -49,6 +49,7 @@ apiRouter.post('/auth/login', async (req, res) => {
     //compare typed password against hash thats stored
     if (user && req.body.password && (await bcrypt.compare(req.body.password, user.password))){
         //new token for every login
+        user.token = uuid.v4();
         await DB.updateUser(user);
         setAuthCookie(res, user.token);
         res.send({username: user.username});
