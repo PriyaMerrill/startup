@@ -45,5 +45,20 @@ async function updateUserDeleteAuth(user){
     await userCollection.updateOne({username: user.username}, {$unset: {token: 1}});
 }
 
+//one document per user
+const taskCollection = db.collection('tasks');
+
+//get user's list
+async function getTasks(username){
+    const doc = await taskCollection.findOne({username: username});
+    return doc ? doc.list : [];
+}
+
+//replace user's list
+async function saveTasks(username, list) {
+    await taskCollection.updateOne({username: username}, 
+        {$set: {list: list}}, {upsert: true});
+}
+
 //index.js can use these
-module.exports = {getUser, userFromToken, addUser, updateUser, updateUserDeleteAuth};
+module.exports = {getUser, userFromToken, addUser, updateUser, updateUserDeleteAuth, getTasks, saveTasks};

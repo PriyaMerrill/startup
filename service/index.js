@@ -8,7 +8,6 @@ const uuid = require('uuid');
 const DB = require('./database.js');
 const authCookieName = 'token';
 
-let tasks = {};
 let goals = {};
 let groupTasks = [];
 
@@ -84,13 +83,13 @@ const verifyAuth = async(req, res, next) =>{
 };
 
 //get user's tasks
-apiRouter.get('/tasks', verifyAuth, (req, res) =>{
-    res.send(tasks[req.user.username] || []);
+apiRouter.get('/tasks', verifyAuth, async (req, res) =>{
+    res.send(await DB.getTasks(req.user.username));
 });
 //replace this user's tasks with the list that was sent
-apiRouter.put('/tasks', verifyAuth, (req, res) => {
-    tasks[req.user.username] = req.body;
-    res.send(tasks[req.user.username]);
+apiRouter.put('/tasks', verifyAuth, async (req, res) => {
+    await DB.saveTasks(req.user.username, req.body);
+    res.send(req.body);
 });
 //get this user's goals
 apiRouter.get('/goals', verifyAuth, (req, res) => {
