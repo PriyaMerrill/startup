@@ -91,4 +91,4 @@ async function saveGroup(list){
 }
 
 //index.js can use these
-module.exports = {getUser, userFromToken, addUser, updateUser, updateUserDeleteAuth, getTasks, saveTasks, getGoals, saveGoals};
+module.exports = {getUser, userFromToken, addUser, updateUser, updateUserDeleteAuth, getTasks, saveTasks, getGoals, saveGoals, getGroup, saveGroup};
