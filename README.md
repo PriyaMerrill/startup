@@ -144,14 +144,14 @@ useEffect jobs:
 
 For this deliverable I did the following. I checked the box `[x]` and added a description for things I completed.
 
-- [ ] I completed the prerequisites for this deliverable (Simon deployed, GitHub link, Git commits)
-- [ ] **Node.js/Express HTTP service** - I did not complete this part of the deliverable.
-- [ ] **Static middleware for frontend** - I did not complete this part of the deliverable.
-- [ ] **Calls to third party endpoints** - I did not complete this part of the deliverable.
-- [ ] **Backend service endpoints** - I did not complete this part of the deliverable.
-- [ ] **Frontend calls service endpoints** - I did not complete this part of the deliverable.
-- [ ] **Supports registration, login, logout, and restricted endpoint** - I did not complete this part of the deliverable.
-- [ ] **Uses BCrypt to hash passwords** - I did not complete this part of the deliverable.
+- [X] I completed the prerequisites for this deliverable (Simon deployed, GitHub link, Git commits)
+- [X] **Node.js/Express HTTP service** - service.index.js uses Express and listens on port 4000
+- [X] **Static middleware for frontend** - express.static('public') serves the built React files. Unknown paths fall back to index.html so a refresh on any page works.
+- [X] **Calls to third party endpoints** - the Today page fetches a quote from quote.cs260.click and shows it with the author. Google Calendar table is still a mock.
+- [X] **Backend service endpoints** - GET and PUT for /api/tasks, /api/goals, and /api/group. Tasks and goals are stored per user, and the group list is shared by everyone. Data is still in memory.
+- [X] **Frontend calls service endpoints** - Login calls the auth endpoints. Inbox, Week, and Today load and save tasks, Week does the same for goals, and Groups does it for the shared list. All done with fetch
+- [X] **Supports registration, login, logout, and restricted endpoint** - /api/auth/create, /api/auth/login, /api/auth/logout. A token is stored in an httpOnly cookie. verifyAuth protects every data endpoint and returns 401 without a valid token
+- [X] **Uses BCrypt to hash passwords** - passwords are hashed with bcrypt.hash before storing and checked with bcrypt.compare at login
 
 ## 🚀 DB deliverable
 
