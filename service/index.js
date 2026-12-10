@@ -8,8 +8,6 @@ const uuid = require('uuid');
 const DB = require('./database.js');
 const authCookieName = 'token';
 
-let groupTasks = [];
-
 //use the port on the command line or 4000
 const port = process.argv.length > 2 ? process.argv[2] : 4000;
 //turn json request bodies into req.body
@@ -100,13 +98,13 @@ apiRouter.put('/goals', verifyAuth, async (req, res) => {
     res.send(req.body);
 });
 //get the shared group list
-apiRouter.get('/group', verifyAuth, (_req, res) =>{
-    res.send(groupTasks);
+apiRouter.get('/group', verifyAuth, async (_req, res) =>{
+    res.send(await DB.getGroup());
 });
 //replace the shared group list
-apiRouter.put('/group', verifyAuth, (req, res) => {
-    groupTasks = req.body;
-    res.send(groupTasks);
+apiRouter.put('/group', verifyAuth, async (req, res) => {
+    await DB.saveGroup(req.body);
+    res.send(req.body);
 });
 
 //make a user with a hashed password and a token

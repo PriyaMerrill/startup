@@ -75,5 +75,20 @@ async function saveGoals(username, list) {
         {$set: {list: list}}, {upsert: true});
 }
 
+//one shared document for everyone
+const groupCollection = db.collection('group');
+
+//get shared list
+async function getGroup(){
+    const doc = await groupCollection.findOne({name: 'shared'});
+    return doc ? doc.list : [];
+}
+
+//replace shared list
+async function saveGroup(list){
+    await groupCollection.updateOne({name: 'shared'}, 
+        {$set: {list: list}}, {upsert: true});
+}
+
 //index.js can use these
 module.exports = {getUser, userFromToken, addUser, updateUser, updateUserDeleteAuth, getTasks, saveTasks, getGoals, saveGoals};
