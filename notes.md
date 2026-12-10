@@ -168,3 +168,26 @@ startup:
 - backticks are typically used for ${} not quotes
 - now need two terminals running while developing: one backend and one for vite
 - verifyAuth is between the path and the endpoint function. That position is what protects the endpoint since it runs first and decides whether to call next()
+
+fetch:
+- fetch doesn't fail on a 401 or 409. It only fails when the network is down so check response.status manually
+- response.json() is how you read the body the server sent including the error message
+- A function marked async always returns a promise. You can't put it straight into useState so the state starts empty and gets filled in with .then inside a useEffect
+
+saving problem:
+- a useEffect that saves on [tasks] also runs once when the page opens while the list is still empty. With a server that would overwrite the real list before it loads
+- the fix was an updateTasks helper that sets the state and sends the list to the backend and called only when the user does something
+
+backend design choices:
+- verifyAuth saves the user on req.user which is how each endpoint knows whose list to return
+- tasks and goals are stored per username and the group list is one list everyone shares
+- PUT replaces the whole list and GET reads it
+- Status codes you used: 400 missing fields, 401 not logged in or wrong password, 409 name taken, 204 logout with no body
+- The wrong password message is the same whether the username exists or not so nobody can find out which usernames are real
+
+third party and deploy:
+- a third party call uses the full https:// address and goes straight from the browser to that service. endpoints start with /api and go to your backend
+- the fallback route that sends index.html for unknown paths is what makes a refresh on /week work in production
+- the cookie is marked secure
+- curl with -c cookies.txt -b cookies.txt saves and sends the cookie, which is how to test a protected endpoint from terminal
+- deployService.sh replaces deployReact.sh because it uploads the backend too and restarts it with pm2
