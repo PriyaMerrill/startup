@@ -193,3 +193,37 @@ third party and deploy:
 - deployService.sh replaces deployReact.sh because it uploads the backend too and restarts it with pm2
 
 ## Database
+Atlas setup:
+- MongoDB Atlas is a hosted database so there is nothing to install on the server
+- clusters hold databases, a database holds collections, a collection holds documents (JSON objects)
+- network access is a firewall. 0.0.0.0/0 allows any address and AWS server needs this
+- data protected by username and password
+- hostname is part of the connection string
+
+Keeping credentials out of Github:
+- dbConfig.json holds hostname, userName, and password
+- it's listed in .gitignore
+- deployService.sh copies service/*.json to the server so the file reaches production
+
+Connecting:
+- new MongoClient(url) then client.db('doable) then db.collection('user)
+- database and collections are created automatically on first insert
+- ping on startup and exit if it fails so a bad password shows up right away instead of on the first request
+- template strings need backticks!!!
+
+Calls I used:
+- findOne- returns one document or null
+- insertOne- adds a document and gives it an _id
+- updateOne- changes fields on a matching document
+- $unset- removes a field, used to delete the token on logout
+- {upsert: true}- means update if it exists, insert if it doesn't
+
+How my data is shaped:
+- user: one document per user with username, hashed password, and token
+- tasks and goals: one document per user {username, list}
+- group: one shared document {name: 'shared', list}
+
+Testing and debugging
+- curl -c file saves the cookies, curl -b file sends it back
+- main test is save data, restart the server, and the data is still there
+- atlas browse collections shows exactly what is stored
