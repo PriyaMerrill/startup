@@ -13,11 +13,26 @@ export function Today() {
     const [tasks, setTasks] = React.useState([]);
     const [events, setEvents] = React.useState([]);
 
+    //quote from a third party service
+    const [quote, setQuote] = React.useState('');
+    const [quoteAuthor, setQuoteAuthor] = React.useState('');
+
     //runs calendar and the task list
     React.useEffect(() => {
         setEvents(getCalendar());
         loadTasks().then((list) => setTasks(list));
     }, []);
+    
+    React.useEffect(() => {
+        fetch('https://quote.cs260.click')
+            .then((response) => response.json())
+            .then((data) => {
+                setQuote(data.quote);
+                setQuoteAuthor(data.author);
+            })
+            .catch(() => {});
+    }, []);
+
     //change the list on screen and send the new list to the backend
     function updateTasks(newList){
         setTasks(newList);
@@ -41,6 +56,14 @@ export function Today() {
                 <img className="img-fluid rounded shadow-sm" src="/today-image.png" alt="Illustration of a person climbing a ladder made of completed tasks while working on a laptop" width="400" />
             </div>
 
+            {quote && (
+                <figure className='text-center mb-4'>
+                    <blockquote className='blockquote'>
+                        <p>{quote}</p>
+                    </blockquote>
+                    <figcaption className='blockquote-footer'>{quoteAuthor}</figcaption>
+                </figure>
+            )}
             <div className="row g-4">
                 <section className="col-md-6">
                     <h2>Your Calendar (Google Calendar API)</h2>
