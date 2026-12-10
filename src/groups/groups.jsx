@@ -12,32 +12,45 @@ function fakeMessage(){
 }
 
 export function Groups() {
-    //state, groups has its own localStorage key not the same shared one
-    const [groupTasks, setGroupTasks] = React.useState(JSON.parse(localStorage.getItem('groupTasks')) || []);
+    const [groupTasks, setGroupTasks] = React.useState([]);
     const [newText, setNewText] = React.useState('');
     const [listActivity, setListActivity] = React.useState([]);
 
     //effects
+    //load the shared list from the backend once
     React.useEffect(() => {
-        localStorage.setItem('groupTasks', JSON.stringify(groupTasks));
-    }, [groupTasks]);
-    //run once annd get a fake message every 4 seconds
+        fetch('/api/group')
+            .then((response) => (response.status === 200 ?
+        response.json() : []))
+            .then((list) => setGroupTasks(list));
+    }, []);
+    //get a fake message every 4 seconds
     React.useEffect(() => {
         const timer = setInterval(() => {
-            setListActivity((old) => [fakeMessage(), ...old].slice(0, 5));
+            setListActivity((old) => [fakeMessage(), ...old].slice(0,5));
         }, 4000);
         return () => clearInterval(timer);
     }, []);
-
-    //functions
-    function addItem(e) {
+    //change the list on screen and send the new list to backend
+    function updateGroup(newList){
+        setGroupTasks(newList);
+        fetch('/api/group', {
+            method: 'PUT',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(newList),
+        });
+    }
+    
+    function addItem(e){
         e.preventDefault();
-        setGroupTasks([...groupTasks, { id: Date.now(), text: newText, done: false}]);
+        updateGroup([...groupTasks, { id: Date.now(), text: newText, done: false}]);
         setNewText('');
     }
     function toggleToDone(id){
-        setGroupTasks(groupTasks.map((t) => (t.id === id ? { ...t, done: !t.done } : t)));
+        updateGroup(groupTasks.map((t) => (t.id === id ? {
+            ...t, done: !t.done } : t)));
     }
+
 
     //what shows up
     return (
