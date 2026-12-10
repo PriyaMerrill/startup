@@ -8,7 +8,6 @@ const uuid = require('uuid');
 const DB = require('./database.js');
 const authCookieName = 'token';
 
-let goals = {};
 let groupTasks = [];
 
 //use the port on the command line or 4000
@@ -92,13 +91,13 @@ apiRouter.put('/tasks', verifyAuth, async (req, res) => {
     res.send(req.body);
 });
 //get this user's goals
-apiRouter.get('/goals', verifyAuth, (req, res) => {
-    res.send(goals[req.user.username] || []);
+apiRouter.get('/goals', verifyAuth, async (req, res) => {
+    res.send(await DB.getGoals(req.user.username));
 });
 //replace this user's goals
-apiRouter.put('/goals', verifyAuth, (req, res) => {
-    goals[req.user.username] = req.body;
-    res.send(goals[req.user.username]);
+apiRouter.put('/goals', verifyAuth, async (req, res) => {
+    await DB.saveGoals(req.user.username, req.body);
+    res.send(req.body);
 });
 //get the shared group list
 apiRouter.get('/group', verifyAuth, (_req, res) =>{

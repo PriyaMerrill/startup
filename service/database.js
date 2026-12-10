@@ -60,5 +60,20 @@ async function saveTasks(username, list) {
         {$set: {list: list}}, {upsert: true});
 }
 
+//one document per user
+const goalCollection = db.collection('goals');
+
+//get user's goals
+async function getGoals(username){
+    const doc = await goalCollection.findOne({username: username});
+    return doc ? doc.list : [];
+}
+
+//replace user's goals
+async function saveGoals(username, list) {
+    await goalCollection.updateOne({username: username}, 
+        {$set: {list: list}}, {upsert: true});
+}
+
 //index.js can use these
-module.exports = {getUser, userFromToken, addUser, updateUser, updateUserDeleteAuth, getTasks, saveTasks};
+module.exports = {getUser, userFromToken, addUser, updateUser, updateUserDeleteAuth, getTasks, saveTasks, getGoals, saveGoals};
