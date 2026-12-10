@@ -4,6 +4,8 @@ const app = express();
 
 const bcrypt = require('bcryptjs');
 const uuid = require('uuid');
+
+const DB = require('./database.js');
 const authCookieName = 'token';
 
 let users = [];

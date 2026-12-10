@@ -1,0 +1,20 @@
+const { MongoClient } = require('mongodb');
+const config = require('./dbConfig.json');
+
+//build connection string from config
+const url = `mongodb+srv://${config.userName}:${config.password}@${config.hostname}`;
+const client = new MongoClient(url);
+const db = client.db('doable');
+
+//run when server starts
+(async function testConnection() {
+    try {
+        await db.command({ping: 1});
+        console.log('DB connected to ${config.hostname}');
+    } catch (ex) {
+        console.log('Unable to connect to database because ${ex.message}');
+        process.exit(1);
+    }
+})();
+
+module.exports = {};
