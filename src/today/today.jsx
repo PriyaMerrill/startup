@@ -10,21 +10,22 @@ function getCalendar(){
 }
 
 export function Today() {
-    //state, shared task list
-    const [tasks, setTasks] = React.useState(loadTasks());
+    const [tasks, setTasks] = React.useState([]);
     const [events, setEvents] = React.useState([]);
 
-    //effects 
-    React.useEffect(() =>{
+    //runs calendar and the task list
+    React.useEffect(() => {
         setEvents(getCalendar());
+        loadTasks().then((list) => setTasks(list));
     }, []);
-    React.useEffect(() =>{
-        saveTasks(tasks);
-    }, [tasks]);
+    //change the list on screen and send the new list to the backend
+    function updateTasks(newList){
+        setTasks(newList);
+        saveTasks(newList);
+    }
 
-    //functions
     function toggleToDone(id){
-        setTasks(tasks.map((t) => (t.id === id ? { ...t, done: !t.done } : t)));
+        updateTasks(tasks.map((t) => (t.id === id ? {...t, done: !t.done } : t)));
     }
 
     //computed values
