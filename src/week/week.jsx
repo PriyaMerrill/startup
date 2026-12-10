@@ -2,42 +2,52 @@ import React from 'react';
 import { loadTasks, makeTask, saveTasks } from '../tasks';
 
 export function Week() {
-    //state. shared list
-    const [tasks, setTasks] = React.useState(loadTasks());
-    //goals have their own localStorage key
-    const [goals, setGoals] = React.useState(JSON.parse(localStorage.getItem('goals')) || []);
+    const [tasks, setTasks] = React.useState([]);
+    const [goals, setGoals] = React.useState([]);
     //controlled inputs
     const [newText, setNewText] = React.useState('');
     const [goalText, setGoalText] = React.useState('');
     const [goalMax, setGoalMax] = React.useState(1);
 
-    //component can have more than one effect
+    //load both lists from backend once
     React.useEffect(() => {
-        saveTasks(tasks);
-    }, [tasks]);
+        loadTasks().then((list) => setTasks(list));
+        fetch('/api/goals')
+            .then((response) => (response.status === 200 ? response.json() : []))
+            .then((list) => setGoals(list));
+    }, []);
 
-    React.useEffect(() => {
-        localStorage.setItem('goals', JSON.stringify(goals));
-    }, [goals]);
+    //change the list on screen and send the new list to backend
+    function updateTasks(newList){
+        setTasks(newList);
+        saveTasks(newList);
+    }
+    function updateGoals(newList){
+        setGoals(newList);
+        fetch('/api/goals', {
+            method: 'PUT',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(newList),
+        });
+    }
 
-    //functions
     function addItem(e) {
         e.preventDefault();
-        setTasks([...tasks, makeTask(newText, 'week')]);
+        updateTasks([...tasks, makeTask(newText, 'week')]);
         setNewText('');
     }
-    function toggleDone(id) {
-        //switch to the opposite of what it is now
-        setTasks(tasks.map((t) => (t.id === id ? { ...t, done: !t.done } : t)));
+    function toggleDone(id){
+        updateTasks(tasks.map((t) => (t.id === id ? {...t, done: !t.done } : t)));
     }
     function addGoal(e){
         e.preventDefault();
-        setGoals([...goals, { id: Date.now(), text: goalText, count: 0, max: Number(goalMax) }]);
+        updateGoals([...goals, { id: Date.now(), text: goalText, count: 0, max: Number(goalMax) }]);
         setGoalText('');
         setGoalMax(1);
     }
     function goalBump(id){
-        setGoals(goals.map((g) => (g.id === id && g.count < g.max ? { ...g, count: g.count + 1 } : g)));
+        updateGoals(goals.map((g) => (g.id === id
+            && g.count < g.max ? {...g, count: g.count + 1 } : g)));
     }
 
     //computed list
