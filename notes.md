@@ -227,3 +227,8 @@ Testing and debugging
 - curl -c file saves the cookies, curl -b file sends it back
 - main test is save data, restart the server, and the data is still there
 - atlas browse collections shows exactly what is stored
+
+
+## WebSocket
+- when somoene adds or checks off a task on the Groups page everyone else on that page sees a real message in LiveActivity
+- list updates without a refresh

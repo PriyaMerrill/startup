@@ -6,6 +6,7 @@ const bcrypt = require('bcryptjs');
 const uuid = require('uuid');
 
 const DB = require('./database.js');
+const { peerProxy } = require('./peerProxy.js');
 const authCookieName = 'token';
 
 //use the port on the command line or 4000
@@ -142,6 +143,9 @@ app.use((_req, res) => {
     res.sendFile('index.html', {root: 'public'});
 });
 
-app.listen(port, () => {
-    console.log(`Listening on port ${port}`);
+//let WebSocket shares the same port
+const httpService = app.listen(port, () => {
+    console.log('Listening on port ${port}');
 });
+//listen for connections
+peerProxy(httpService);
