@@ -1,16 +1,5 @@
 import React from 'react';
 
-//hard coded version with my roommates names
-const people = ['Kyana', 'Madi', 'Keira', 'Priya'];
-const toDos = ['clean stove', 'mop floor', 'vacuum living room', 'clean basement'];
-
-//stand in way for groups to assign jobs
-function fakeMessage(){
-    const who = people[Math.floor(Math.random()*people.length)];
-    const what = toDos[Math.floor(Math.random() * toDos.length)];
-    return { id: Date.now(), text: who + ' now done "' + what + '."' };
-}
-
 export function Groups() {
     const [groupTasks, setGroupTasks] = React.useState([]);
     const [newText, setNewText] = React.useState('');
@@ -20,53 +9,72 @@ export function Groups() {
     //true when WebSocket is connected
     const [connected, setConnected] = React.useState(false);
 
-    //effects
-    //load the shared list from the backend once
-    React.useEffect(() => {
+    //get the shared list from the backend
+    function loadGroup(){
         fetch('/api/group')
-            .then((response) => (response.status === 200 ?
-        response.json() : []))
+            .then((response) => (response.status === 200 ? response.json() : []))
             .then((list) => setGroupTasks(list));
+    }
+
+    //effects
+    //load the shared list once
+    React.useEffect(() => {
+        loadGroup();
     }, []);
+
     //open a websocket to the backend once
     React.useEffect(() => {
         //my local is on http
         const protocol = window.location.protocol === 'http:' ? 'ws' : 'wss';
-        const socket = new WebSocket(`${protocol}: //${window.location.host}/ws`);
+        const socket = new WebSocket(`${protocol}://${window.location.host}/ws`);
         socketRef.current = socket;
         socket.onopen = () => setConnected(true);
         socket.onclose = () => setConnected(false);
+        //a message from another user arrived
+        socket.onmessage = (event) => {
+            const msg = JSON.parse(event.data);
+            //newest on top, keep 5
+            setListActivity((old) => [{ id: Date.now(), text: msg.text }, ...old].slice(0, 5));
+            //their change is saved by now, so get the new list
+            loadGroup();
+        };
         //cleanup; stop listening and close
         return () => {
             socket.onclose = null;
             socket.close();
         };
     }, []);
-    //get a fake message every 4 seconds
-    React.useEffect(() => {
-        const timer = setInterval(() => {
-            setListActivity((old) => [fakeMessage(), ...old].slice(0,5));
-        }, 4000);
-        return () => clearInterval(timer);
-    }, []);
-    //change the list on screen and send the new list to backend
-    function updateGroup(newList){
+
+    //tell everyone else what this user just did
+    function announce(text){
+        const socket = socketRef.current;
+        if (socket && socket.readyState === WebSocket.OPEN){
+            const name = localStorage.getItem('username') || 'Someone';
+            socket.send(JSON.stringify({ text: name + ' ' + text }));
+        }
+    }
+
+    //change the list on screen, save it, then tell everyone else
+    async function updateGroup(newList, whatHappened){
         setGroupTasks(newList);
-        fetch('/api/group', {
+        await fetch('/api/group', {
             method: 'PUT',
             headers: {'Content-Type': 'application/json'},
             body: JSON.stringify(newList),
         });
+        announce(whatHappened);
     }
-    
+
     function addItem(e){
         e.preventDefault();
-        updateGroup([...groupTasks, { id: Date.now(), text: newText, done: false}]);
+        updateGroup([...groupTasks, { id: Date.now(), text: newText, done: false}], 'added "' + newText + '"');
         setNewText('');
     }
+
     function toggleToDone(id){
-        updateGroup(groupTasks.map((t) => (t.id === id ? {
-            ...t, done: !t.done } : t)));
+        const task = groupTasks.find((t) => t.id === id);
+        const newList = groupTasks.map((t) => (t.id === id ? {...t, done: !t.done } : t));
+        updateGroup(newList, (task.done ? 'unchecked "' : 'finished "') + task.text + '"');
     }
 
 
