@@ -165,9 +165,9 @@ For this deliverable I did the following. I checked the box `[x]` and added a de
 
 For this deliverable I did the following. I checked the box `[x]` and added a description for things I completed.
 
-- [ ] I completed the prerequisites for this deliverable (Simon deployed, GitHub link, Git commits)
-- [ ] **Backend listens for WebSocket connection** - I did not complete this part of the deliverable.
-- [ ] **Frontend makes WebSocket connection** - I did not complete this part of the deliverable.
-- [ ] **Data sent over WebSocket connection** - I did not complete this part of the deliverable.
-- [ ] **WebSocket data displayed** - I did not complete this part of the deliverable.
-- [ ] **Application is fully functional** - I did not complete this part of the deliverable.
+- [X] I completed the prerequisites for this deliverable (Simon deployed, GitHub link, Git commits)
+- [X] **Backend listens for WebSocket connection** - service/peerProxy.js uses the ws package to attach a WebSocket server to the Express server in index.js
+- [X] **Frontend makes WebSocket connection** - the Groups page opens a WebSocket to /ws in a useEffect and shows Connected or Not connected. vite.config.js proxies /ws while developing
+- [X] **Data sent over WebSocket connection** - when a user adds or checks off a group task, Groups sends a JSON message with their name and what they did. The backend forwards it to every other connected user.
+- [X] **WebSocket data displayed** - Incoming messages show in Live Activity on the Groups page and the shared list reloads so everyone sees the change wihtout refreshing
+- [X] **Application is fully functional** - Every mock feature was removed. Everything on the site uses real data from the backend, MongoDB, the quote service, or WebSocket
