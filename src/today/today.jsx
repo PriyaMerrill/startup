@@ -1,17 +1,9 @@
 import React from 'react';
 import { loadTasks, saveTasks } from '../tasks';
 
-//temporary calendar
-function getCalendar(){
-    return [
-        { time: '9:00 AM', event: 'Zoom Meeting'},
-        { time: '2:00 PM', event: 'Class' }
-    ];
-}
 
 export function Today() {
     const [tasks, setTasks] = React.useState([]);
-    const [events, setEvents] = React.useState([]);
 
     //quote from a third party service
     const [quote, setQuote] = React.useState('');
@@ -19,7 +11,6 @@ export function Today() {
 
     //runs calendar and the task list
     React.useEffect(() => {
-        setEvents(getCalendar());
         loadTasks().then((list) => setTasks(list));
     }, []);
     
@@ -65,30 +56,8 @@ export function Today() {
                 </figure>
             )}
             <div className="row g-4">
-                <section className="col-md-6">
-                    <h2>Your Calendar (Google Calendar API)</h2>
-                    <div className="table-responsive">
-                        <table className="table table-striped table-bordered bg-white">
-                            <caption>Today's calendar events</caption>
-                            <thead className="table-dark">
-                                <tr>
-                                    <th>Time</th>
-                                    <th>Event</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {events.map((ev) => (
-                                    <tr key={ev.time}>
-                                        <td>{ev.time}</td>
-                                        <td>{ev.event}</td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
-                </section>
 
-                <section className="col-md-6">
+                <section className="col-md-8 mx-auto">
                     <h2>Today's Tasks</h2>
                     <ul className="list-group mb-3">
                         {todayTasks.length === 0 && <li className='list-group-item text-muted'>Nothing planned yet. Get something from the Inbox</li>}
